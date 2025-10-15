@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>LateMate | Late Coming Tracker</title>
+  <style>
+    :root{
+      --sc-purple-1: #6c63ff;
+      --sc-purple-2: #8b5cf6;
+      --muted: #6b7280;
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,Arial;color:#0f172a}
+    a{color:inherit}
+
+    /* animated gradient background */
+    .animated-gradient{
+      background: linear-gradient(115deg, var(--sc-purple-1), var(--sc-purple-2));
+      background-size: 400% 400%;
+      animation: gradientMove 8s ease infinite;
+    }
+    @keyframes gradientMove{
+      0%{background-position:0% 50%}
+      50%{background-position:100% 50%}
+      100%{background-position:0% 50%}
+    }
+
+    /* layout */
+    .root{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:18px;background:linear-gradient(180deg,#f7f9ff 0%, #eef2ff 100%)}
+    .app{width:100%;max-width:980px}
+
+    /* header */
+    .sc-header{display:flex;align-items:center;gap:12px;padding:14px 18px;border-radius:14px;background:linear-gradient(90deg,var(--sc-purple-1),#4f46e5);color:white;box-shadow:0 8px 30px rgba(108,99,255,0.18)}
+    .sc-logo{width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,#8b82ff,#4f46e5);display:flex;align-items:center;justify-content:center;font-weight:700;color:white;font-size:18px}
+    .sc-title{font-weight:700}
+    .sc-sub{font-size:13px;opacity:0.95}
+
+    /* login */
+    .center-card{margin-top:12px;background:white;border-radius:12px;padding:18px;box-shadow:0 8px 30px rgba(15,23,42,0.08)}
+    label{font-size:13px;color:var(--muted);display:block;margin-bottom:6px}
+    input[type=text],input[type=password], select, input[type=date]{width:100%;padding:10px 12px;border-radius:8px;border:1px solid #e6e9ef;font-size:15px;background:white}
+    .row{display:flex;gap:10px;align-items:center}
+    .btn{padding:10px 14px;border-radius:10px;border:0;cursor:pointer;font-weight:600}
+    .btn-sc{background:linear-gradient(90deg,var(--sc-purple-1),var(--sc-purple-2));color:white}
+    .btn-ghost{background:transparent;border:1px solid rgba(15,23,42,0.06)}
+    .muted{color:var(--muted);font-size:13px}
+    .small{font-size:13px}
+    .linklike{color:var(--sc-purple-1);cursor:pointer}
+
+    /* main UI */
+    .main-wrap{margin-top:14px}
+    .card{background:white;border-radius:12px;padding:14px;box-shadow:0 6px 20px rgba(15,23,42,0.06);margin-bottom:12px}
+    ul{list-style:none;margin:0;padding:0}
+    li{display:flex;justify-content:space-between;align-items:center;padding:10px;border-bottom:1px solid #f1f5f9}
+    .pill{display:inline-block;padding:6px 10px;border-radius:999px;background:#eef2ff;color:#2563eb;font-weight:700;font-size:13px}
+
+    /* floating theme */
+    .fab{position:fixed;right:18px;bottom:18px;width:56px;height:56px;border-radius:999px;background:linear-gradient(90deg,var(--sc-purple-1),var(--sc-purple-2));display:flex;align-items:center;justify-content:center;color:white;box-shadow:0 10px 30px rgba(92,74,255,0.25);cursor:pointer;z-index:50}
+    .fab-menu{position:fixed;right:18px;bottom:86px;background:rgba(255,255,255,0.98);border-radius:12px;box-shadow:0 12px 40px rgba(2,6,23,0.12);padding:8px;display:none;flex-direction:column;gap:8px;z-index:60;min-width:220px}
+    .theme-btn{display:flex;align-items:center;gap:10px;padding:8px;border-radius:8px;border:0;background:transparent;cursor:pointer}
+    .theme-swatch{width:36px;height:26px;border-radius:6px;border:1px solid rgba(15,23,42,0.06)}
+    .theme-label{font-size:14px}
+    .text-muted{color:var(--muted);font-size:13px}
+
+    /* dark theme */
+    .theme-dark .root{background:#071025}
+    .theme-dark .card{background:#071731;color:#0a2034;border:1px solid rgba(255,255,255,0.03)}
+    .theme-dark input[type=text], .theme-dark input[type=password], .theme-dark select, .theme-dark input[type=date]{background:#0b2030;color:#e6f3ff;border:1px solid rgba(255,255,255,0.06)}
+    .theme-dark .center-card{background:linear-gradient(180deg,#071a2a,#0b2434);box-shadow:0 12px 36px rgba(2,6,23,0.6)}
+    .theme-dark .muted{color:#9fb0c8}
+
+    /* notebook */
+    .theme-notebook .root{background:linear-gradient(180deg,#fbfbf8,#f8faf5)}
+    .theme-notebook .card{background:repeating-linear-gradient( to bottom, #fff, #fff 28px, rgba(0,0,0,0.02) 29px);border:1px solid rgba(0,0,0,0.04)}
+    .theme-notebook .center-card{background:#fff;border:1px solid rgba(0,0,0,0.04)}
+
+    @media (max-width:620px){
+      .row{flex-direction:column}
+      .fab{right:12px;bottom:12px}
+      .fab-menu{right:12px}
+    }
+  </style>
+</head>
+<body>
+  <!-- animated root so login shows animated gradient -->
+  <div class="root animated-gradient">
+    <div class="app" id="app">
+
+      <!-- header -->
+      <div class="sc-header" id="sc-header">
+        <div class="sc-logo">SC</div>
+        <div>
+          <div class="sc-title">LateMate — Late Coming</div>
+          <div class="sc-sub">Offline attendance & late tracker</div>
+        </div>
+        <div class="right text-muted" id="header-right-area"></div>
+      </div>
+
+      <!-- LOGIN -->
+      <div id="login-screen" style="margin-top:14px">
+        <div class="center-card card">
+          <h2 style="margin:0 0 8px 0">Welcome to latemate — Late Tracker</h2>
+          <div class="muted small">Sign in to continue</div>
+          <div style="height:12px"></div>
+
+          <div style="display:grid;gap:10px">
+            <div>
+              <label>Name</label>
+              <input id="login-username" type="text" placeholder="your name (e.g., Mr. Rahman)" autocomplete="username">
+            </div>
+            <div>
+              <label>Password</label>
+              <input id="login-password" type="password" placeholder="create a password" autocomplete="current-password">
+            </div>
+
+            <div style="display:flex;align-items:center;gap:8px;">
+              <input id="remember-me" type="checkbox">
+              <label for="remember-me" class="small">Remember me</label>
+              <div style="margin-left:auto;" class="muted small">Local-only accounts</div>
+            </div>
+
+            <div style="display:flex;gap:8px;align-items:center">
+              <button id="login-btn" class="btn btn-sc">Sign in with LateMate</button>
+              <button id="create-btn" class="btn btn-ghost">Create account</button>
+            </div>
+
+            <div style="display:flex;gap:8px;align-items:center;margin-top:6px">
+              <div class="muted small">Need help?</div>
+              <div class="linklike" id="reset-btn">Reset stored app data</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MAIN -->
+      <div id="main-screen" style="display:none">
+        <div class="card main-wrap">
+          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+            <div style="flex:1 1 420px">
+              <label for="date">Date</label>
+              <input type="date" id="date">
+            </div>
+
+            <div style="min-width:120px">
+              <label for="class">Class</label>
+              <select id="class">
+                <option value="">Select class</option>
+                <option>1</option><option>2</option><option>3</option><option>4</option><option>5</option>
+              </select>
+            </div>
+
+            <div style="min-width:160px">
+              <label for="section">Section</label>
+              <select id="section">
+                <option value="">Select section</option>
+                <option>Rupsha</option><option>Meghna</option><option>Surma</option>
+                <option>Padma</option><option>Jamuna</option><option>Karnaphuli</option>
+              </select>
+            </div>
+
+            <div style="flex:1 1 200px">
+              <label for="student-id">Student ID</label>
+              <input id="student-id" type="text" placeholder="e.g., 101" inputmode="numeric">
+            </div>
+
+            <div style="align-self:flex-end">
+              <button id="mark-btn" class="btn btn-sc">Mark Late</button>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:8px;align-items:center;margin-top:12px">
+            <button id="clear-btn" class="btn btn-ghost">Clear Today's Data</button>
+            <div class="muted right" id="notice"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+            <div><strong>Today's Late List</strong></div>
+            <div class="muted" id="count">Total: 0</div>
+          </div>
+          <ul id="list"></ul>
+          <div class="stats" id="stats"></div>
+        </div>
+
+        <div class="card" style="display:flex;justify-content:space-between;align-items:center">
+          <div class="muted">Logged in as <strong id="user-badge">-</strong></div>
+          <div><button id="logout-btn" class="btn btn-ghost">Logout</button></div>
+        </div>
+      </div>
+
+      <footer style="text-align:center;margin-top:10px;color:var(--muted)" id="app-footer">Saved locally — to reset everything use the Reset button on login.</footer>
+    </div>
+
+    <!-- Floating theme FAB -->
+    <div class="fab" id="fab">🎨</div>
+    <div class="fab-menu" id="fab-menu">
+      <div style="padding:6px 8px;font-weight:700">Choose theme</div>
+
+      <button class="theme-btn" data-theme="school">
+        <div class="theme-swatch" style="background:linear-gradient(90deg,#eaf2ff,#dbeafe);"></div>
+        <div>
+          <div class="theme-label">School Dashboard</div>
+          <div class="muted small">Light blue & clean</div>
+        </div>
+      </button>
+
+      <button class="theme-btn" data-theme="dark">
+        <div class="theme-swatch" style="background:linear-gradient(90deg,#071731,#07243a);"></div>
+        <div>
+          <div class="theme-label">Bold Dark</div>
+          <div class="muted small">High-contrast neon</div>
+        </div>
+      </button>
+
+      <button class="theme-btn" data-theme="notebook">
+        <div class="theme-swatch" style="background:repeating-linear-gradient( to bottom, #fff, #fff 6px, #f3f3f3 7px);"></div>
+        <div>
+          <div class="theme-label">Notebook</div>
+          <div class="muted small">Paper & lined</div>
+        </div>
+      </button>
+    </div>
+  </div>
+
+<script>
+(function(){
+  // elements
+  const loginScreen = document.getElementById('login-screen');
+  const mainScreen = document.getElementById('main-screen');
+  const loginBtn = document.getElementById('login-btn');
+  const createBtn = document.getElementById('create-btn');
+  const resetBtn = document.getElementById('reset-btn');
+  const logoutBtn = document.getElementById('logout-btn');
+  const headerRight = document.getElementById('header-right-area');
+  const userBadge = document.getElementById('user-badge');
+
+  const usernameInput = document.getElementById('login-username');
+  const passwordInput = document.getElementById('login-password');
+  const rememberChk = document.getElementById('remember-me');
+
+  const fab = document.getElementById('fab');
+  const fabMenu = document.getElementById('fab-menu');
+  const themeButtons = Array.from(document.querySelectorAll('.theme-btn'));
+
+  // tracker elements
+  const dateEl = document.getElementById('date');
+  const classEl = document.getElementById('class');
+  const sectionEl = document.getElementById('section');
+  const idEl = document.getElementById('student-id');
+  const markBtn = document.getElementById('mark-btn');
+  const listEl = document.getElementById('list');
+  const countEl = document.getElementById('count');
+  const statsEl = document.getElementById('stats');
+  const exportBtn = document.getElementById('export-btn');
+  const clearBtn = document.getElementById('clear-btn');
+  const notice = document.getElementById('notice');
+
+  // storage keys
+  const USERS_KEY = 'late_tracker_users_v2';
+  const SESSION_KEY = 'late_tracker_session_v2';
+
+  function storageGet(key){ try{ return JSON.parse(localStorage.getItem(key)); }catch(e){ return null; } }
+  function storageSet(key, val){ localStorage.setItem(key, JSON.stringify(val)); }
+  function storageRemove(key){ localStorage.removeItem(key); }
+
+  // apply theme (per-user)
+  function applyThemeForUser(theme){
+    document.documentElement.classList.remove('theme-dark','theme-notebook');
+    if(theme === 'dark') document.documentElement.classList.add('theme-dark');
+    if(theme === 'notebook') document.documentElement.classList.add('theme-notebook');
+  }
+
+  // FAB interactions
+  fab.addEventListener('click', ()=>{
+    fabMenu.style.display = fabMenu.style.display === 'flex' ? 'none' : 'flex';
+  });
+  themeButtons.forEach(btn => btn.addEventListener('click', ()=>{
+    const th = btn.getAttribute('data-theme');
+    const session = getSession();
+    if(session && session.user){
+      const users = getUsers();
+      users[session.user].theme = th;
+      saveUsers(users);
+    } else {
+      storageSet('default_theme', th);
+    }
+    applyThemeForUser(th);
+    fabMenu.style.display = 'none';
+    showTempNotice('Theme changed');
+  }));
+
+  // users
+  function getUsers(){ return storageGet(USERS_KEY) || {}; }
+  function saveUsers(users){ storageSet(USERS_KEY, users); }
+
+  function hash(s){ try{ return btoa(unescape(encodeURIComponent(s))); }catch(e){ return s; } }
+
+  function createAccount(name, password){
+    const users = getUsers();
+    if(users[name]) return {ok:false, msg:'User exists'};
+    users[name] = {pw: hash(password), created: Date.now(), theme: storageGet('default_theme') || 'school'};
+    saveUsers(users);
+    return {ok:true};
+  }
+
+  function verifyAccount(name, password){
+    const users = getUsers();
+    if(!users[name]) return {ok:false, msg:'No such user'};
+    if(users[name].pw !== hash(password)) return {ok:false, msg:'Incorrect password'};
+    return {ok:true, user: users[name]};
+  }
+
+  function setSession(name, remember){
+    const s = {user:name, ts:Date.now()};
+    storageSet(SESSION_KEY, s);
+    if(!remember){ sessionStorage.setItem(SESSION_KEY, JSON.stringify(s)); }
+  }
+  function clearSession(){ storageRemove(SESSION_KEY); sessionStorage.removeItem(SESSION_KEY); }
+  function getSession(){ try{ return JSON.parse(localStorage.getItem(SESSION_KEY) || sessionStorage.getItem(SESSION_KEY) || 'null'); }catch(e){ return null; } }
+
+  function showLogin(){ loginScreen.style.display='block'; mainScreen.style.display='none'; usernameInput.focus(); headerRight.innerHTML=''; }
+  function showMain(user){ loginScreen.style.display='none'; mainScreen.style.display='block'; userBadge.textContent = user; headerRight.innerHTML = `<div style="color:white;font-weight:600">${escapeHtml(user)}</div>`; }
+
+  function showTempNotice(msg, t=1800){ notice.textContent = msg; setTimeout(()=> notice.textContent = '', t); }
+
+  function escapeHtml(s){ return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+  // auth buttons
+  createBtn.addEventListener('click', ()=>{
+    const name = usernameInput.value.trim();
+    const pw = passwordInput.value;
+    if(!name || !pw) return alert('Enter name and password to create an account');
+    const res = createAccount(name, pw);
+    if(!res.ok) return alert(res.msg);
+    alert('Account created — you can sign in now');
+  });
+
+  loginBtn.addEventListener('click', ()=>{
+    const name = usernameInput.value.trim();
+    const pw = passwordInput.value;
+    if(!name || !pw) return alert('Enter name and password');
+    const res = verifyAccount(name,pw);
+    if(!res.ok) return alert(res.msg);
+    const remember = rememberChk.checked;
+    setSession(name, remember);
+    const users = getUsers();
+    const th = (users[name] && users[name].theme) ? users[name].theme : (storageGet('default_theme') || 'school');
+    applyThemeForUser(th);
+    showMain(name);
+    initTrackerForUser(name);
+  });
+
+  resetBtn.addEventListener('click', ()=>{
+    if(!confirm('This will remove all local users, records and settings for this app. Continue?')) return;
+    const keys = Object.keys(localStorage);
+    keys.forEach(k=>{
+      if(k.startsWith('late_') || k === USERS_KEY || k === SESSION_KEY || k === 'default_theme') localStorage.removeItem(k);
+    });
+    sessionStorage.clear();
+    alert('All local data removed. Reloading page.');
+    location.reload();
+  });
+
+  logoutBtn.addEventListener('click', ()=>{
+    clearSession();
+    showLogin();
+  });
+
+  // auto-login
+  const session = getSession();
+  if(session && session.user){
+    const users = getUsers();
+    const name = session.user;
+    const th = (users[name] && users[name].theme) ? users[name].theme : (storageGet('default_theme') || 'school');
+    applyThemeForUser(th);
+    showMain(name);
+    initTrackerForUser(name);
+  } else {
+    showLogin();
+  }
+
+  // tracker per-user
+  function lateKeyForUser(user, date){ return 'late_' + user.replace(/\s+/g,'_') + '_' + date; }
+
+  function initTrackerForUser(user){
+    const d = new Date().toISOString().slice(0,10);
+    dateEl.value = d;
+    renderDay(user, d);
+  }
+
+  function loadList(user, date){ try{ const raw = localStorage.getItem(lateKeyForUser(user, date)); return raw ? JSON.parse(raw) : []; }catch(e){ localStorage.removeItem(lateKeyForUser(user,date)); return []; } }
+  function saveList(user, date, arr){ localStorage.setItem(lateKeyForUser(user, date), JSON.stringify(arr)); }
+
+  function renderDay(user, date){
+    const arr = loadList(user, date);
+    listEl.innerHTML = '';
+    arr.forEach((rec, idx)=>{
+      const li = document.createElement('li');
+      li.innerHTML = `<div><div style="font-weight:600"><span style="display:inline-block;padding:4px 8px;border-radius:6px;background:#e6f8ef;color:#047857;margin-right:8px;font-size:13px">${escapeHtml(rec.class)}</span><span style="display:inline-block;padding:4px 8px;border-radius:6px;background:#fff4e6;color:#92400e;font-size:13px">${escapeHtml(rec.section)}</span>  <strong>${escapeHtml(rec.id)}</strong></div><div class="muted" style="font-size:13px;margin-top:6px">Marked at: ${escapeHtml(rec.time)}</div></div><div><button class="btn btn-ghost" data-idx="${idx}">Remove</button></div>`;
+      const btn = li.querySelector('button');
+      btn.addEventListener('click', ()=>{ removeEntry(user, date, idx); });
+      listEl.appendChild(li);
+    });
+    countEl.textContent = 'Total: ' + arr.length;
+    renderStats(arr);
+  }
+
+  function renderStats(arr){
+    const counts = {};
+    arr.forEach(r=>{ const k = r.class + ' • ' + r.section; counts[k] = (counts[k]||0)+1; });
+    statsEl.innerHTML = '';
+    if(Object.keys(counts).length===0){ statsEl.innerHTML = '<div class="muted">No entries yet</div>'; return; }
+    Object.entries(counts).forEach(([k,v])=>{ const el = document.createElement('div'); el.className='text-muted'; el.style.marginRight='10px'; el.style.fontWeight='700'; el.textContent = `${k}: ${v}`; statsEl.appendChild(el); });
+  }
+
+  function removeEntry(user, date, idx){ const arr = loadList(user, date); if(idx<0||idx>=arr.length) return; arr.splice(idx,1); saveList(user, date, arr); renderDay(user, date); }
+
+  function addEntryForCurrentUser(){
+    const session = getSession(); if(!session || !session.user) return showTempNotice('Please login');
+    const user = session.user;
+    const date = dateEl.value;
+    const cls = classEl.value.trim();
+    const sec = sectionEl.value.trim();
+    const sid = idEl.value.trim();
+    if(!date||!cls||!sec||!sid){ showTempNotice('Fill date, class, section and ID.'); return; }
+    const arr = loadList(user, date);
+    if(arr.some(r=>r.class===cls && r.section===sec && r.id===sid)){ showTempNotice('This student already marked late today.'); return; }
+    const now = new Date();
+    const rec = {class:cls,section:sec,id:sid,time: now.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})};
+    arr.push(rec);
+    saveList(user, date, arr);
+    idEl.value = '';
+    renderDay(user, date);
+  }
+
+  markBtn.addEventListener('click', addEntryForCurrentUser);
+  idEl.addEventListener('keydown', e=>{ if(e.key==='Enter') addEntryForCurrentUser(); });
+
+  dateEl.addEventListener('change', ()=>{
+    const s = getSession(); if(s && s.user) renderDay(s.user, dateEl.value);
+  });
+
+  clearBtn.addEventListener('click', ()=>{
+    const s = getSession(); if(!s || !s.user) return showTempNotice('Please login');
+    const d = dateEl.value;
+    if(!confirm(`Clear all late records for ${d}? This cannot be undone.`)) return;
+    localStorage.removeItem(lateKeyForUser(s.user, d));
+    renderDay(s.user, d);
+  });
+
+  exportBtn.addEventListener('click', ()=>{
+    const s = getSession(); if(!s || !s.user) return showTempNotice('Please login');
+    const date = dateEl.value; const arr = loadList(s.user, date);
+    if(arr.length===0){ showTempNotice('No data to export.'); return; }
+    const header = ['Date','Class','Section','StudentID','Time'];
+    const rows = arr.map(r => [date, r.class, r.section, r.id, r.time].map(escapeCsv).join(','));
+    const csv = [header.join(','), ...rows].join('\n');
+    const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+    const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href=url; a.download = `late_${s.user.replace(/\s+/g,'_')}_${date}.csv`; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+  });
+
+  function escapeCsv(field){ if(field==null) return ''; const s = String(field); if(/["\n,]/.test(s)) return '"' + s.replace(/"/g,'""') + '"'; return s; }
+
+  if(!dateEl.value) dateEl.value = new Date().toISOString().slice(0,10);
+
+  // small helper: show notice
+  function showTempNotice(msg, t=1800){ notice.textContent = msg; setTimeout(()=> notice.textContent = '', t); }
+})();
+</script>
+</body>
+</html>
+
+
+
